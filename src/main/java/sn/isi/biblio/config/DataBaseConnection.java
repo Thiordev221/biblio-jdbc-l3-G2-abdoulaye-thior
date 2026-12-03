@@ -11,7 +11,6 @@ public class DataBaseConnection {
 
     private static final Properties PROPERTIES = loadProperties();
 
-    private static Connection connection;
 
     private DataBaseConnection() {
         // Empêche l'instanciation de cette classe utilitaire.
@@ -45,13 +44,12 @@ public class DataBaseConnection {
 
         try {
             Class.forName("org.postgresql.Driver");
-            connection =  DriverManager.getConnection(url, user, password);
-        }catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de la connexion à la base de données", e);
-        } catch (ClassNotFoundException e) {
+            return DriverManager.getConnection(url, user, password);
+        }catch (ClassNotFoundException e) {
             throw new RuntimeException("Driver PostgreSQL non trouvé", e);
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur lors de la connexion à la base de données", e);
         }
-        return connection;
     }
 
 }
