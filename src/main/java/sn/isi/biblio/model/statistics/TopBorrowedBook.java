@@ -1,4 +1,4 @@
-package sn.isi.biblio.model.statistiques;
+package sn.isi.biblio.model.statistics;
 
 public class TopBorrowedBook {
 
