@@ -163,11 +163,74 @@ public class LoanDaoImpl implements LoanDao {
 
 
     @Override
-    public List<Loan> findActiveLoansByStudent(int studentId) {
+    public List<Loan> findActiveLoansByStudent(
+            Connection connection,
+            int studentId
+    ) {
+        String sql = """
+            SELECT *
+            FROM loan
+            WHERE student_id = ?
+            AND return_date IS NULL
+            """;
 
-        return findByQuery(FIND_ACTIVE_BY_STUDENT_SQL, studentId);
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                List<Loan> loans = new ArrayList<>();
+
+                while (resultSet.next()) {
+                    loans.add(mapRow(resultSet));
+                }
+
+                return loans;
+            }
+
+        } catch (SQLException e) {
+            throw new DaoException(
+                    "Erreur lors de la récupération des emprunts actifs de l'étudiant.",
+                    e
+            );
+        }
     }
 
+
+    @Override
+    public boolean hasOverdueLoan(Connection connection, int studentId) {
+
+        String sql = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM loan
+                WHERE student_id = ?
+                AND return_date IS NULL
+                AND due_date < CURRENT_DATE
+            )
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, studentId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+                    return resultSet.getBoolean(1);
+                }
+
+                return false;
+            }
+
+        } catch (SQLException e) {
+            throw new DaoException(
+                    "Erreur lors de la vérification des emprunts en retard.",
+                    e
+            );
+        }
+    }
 
     @Override
     public List<Loan> findOverdueLoans() {
@@ -242,6 +305,28 @@ public class LoanDaoImpl implements LoanDao {
             throw new DaoException(
                     "Erreur lors de l'enregistrement du retour du livre.", e
             );
+        }
+    }
+
+    @Override
+    public Optional<Loan> findByIdForUpdate(Connection connection, Integer id) {
+
+        String sql = "SELECT * FROM loan WHERE id = ? FOR UPDATE";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DaoException("Erreur lors de la recherche de l'emprunt.", e);
         }
     }
 

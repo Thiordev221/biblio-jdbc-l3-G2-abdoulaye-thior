@@ -5,11 +5,18 @@ import sn.isi.biblio.model.Loan;
 import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface LoanDao extends GenericDao<Loan, Integer> {
 
     // Emprunts actuellement actifs d'un étudiant
-    List<Loan> findActiveLoansByStudent(int studentId);
+    List<Loan> findActiveLoansByStudent(
+            Connection connection,
+            int studentId
+    );
+
+    //Emprunts en retard
+    boolean hasOverdueLoan(Connection connection, int studentId);
 
     // Emprunts actuellement en retard
     List<Loan> findOverdueLoans();
@@ -29,4 +36,7 @@ public interface LoanDao extends GenericDao<Loan, Integer> {
             LocalDate returnDate,
             int penalty
     );
+
+    Optional<Loan> findByIdForUpdate(Connection connection, Integer id);
 }
+

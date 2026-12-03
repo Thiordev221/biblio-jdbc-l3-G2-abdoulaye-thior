@@ -198,6 +198,31 @@ public class StudentDaoImpl implements StudentDao {
     }
 
 
+    @Override
+    public Optional<Student> findByIdForUpdate(Connection connection, Integer id) {
+
+        String sql = "SELECT * FROM student WHERE id = ? FOR UPDATE";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+
+        } catch (SQLException e) {
+            throw new DaoException(
+                    "Erreur lors de la récupération de l'étudiant.", e
+            );
+        }
+    }
+
+
     private Student mapRow(ResultSet rs) throws SQLException {
 
         Student student = new Student();
