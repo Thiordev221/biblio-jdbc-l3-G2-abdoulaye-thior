@@ -288,6 +288,66 @@ public class BookDaoImpl implements BookDao {
         }
     }
 
+    @Override
+    public Optional<Book> findByIdForUpdate(Connection connection, Integer id) {
+        String sql = "SELECT * FROM book WHERE id = ? FOR UPDATE";
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Erreur lors de la récupération du livre.", e);
+        }
+    }
+
+    @Override
+    public boolean update(Connection connection, Book book) {
+        String sql = """
+        UPDATE book
+        SET isbn = ?,
+            title = ?,
+            publication_year = ?,
+            publisher = ?,
+            page_count = ?,
+            total_copies = ?,
+            available_copies = ?,
+            category_id = ?,
+            author_id = ?
+        WHERE id = ?
+        """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, book.getIsbn());
+            statement.setString(2, book.getTitle());
+
+            if (book.getPublicationYear() != null) {
+                statement.setInt(3, book.getPublicationYear());
+            } else {
+                statement.setNull(3, Types.INTEGER);
+            }
+
+            statement.setString(4, book.getPublisher());
+            statement.setInt(5, book.getPageCount());
+            statement.setInt(6, book.getTotalCopies());
+            statement.setInt(7, book.getAvailableCopies());
+            statement.setInt(8, book.getCategoryId());
+            statement.setInt(9, book.getAuthorId());
+            statement.setInt(10, book.getId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            throw new DaoException("Erreur lors de la modification du livre.", e);
+        }
+    }
+
 
     // MAP RESULTSET TO BOOK
     private Book mapRow(ResultSet rs) throws SQLException {

@@ -21,4 +21,8 @@ public interface BookDao extends GenericDao<Book, Integer> {
             int bookId,
             int quantity
     );
+
+    Optional<Book> findByIdForUpdate(Connection connection, Integer id);
+
+    boolean update(Connection connection, Book book);
 }

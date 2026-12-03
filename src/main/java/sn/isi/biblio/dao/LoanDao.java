@@ -38,5 +38,7 @@ public interface LoanDao extends GenericDao<Loan, Integer> {
     );
 
     Optional<Loan> findByIdForUpdate(Connection connection, Integer id);
+
+    int countActiveLoansByBook(Connection connection, int bookId);
 }
 

@@ -356,6 +356,30 @@ public class LoanDaoImpl implements LoanDao {
         }
     }
 
+    @Override
+    public int countActiveLoansByBook(Connection connection, int bookId) {
+        String sql = """
+        SELECT COUNT(*)
+        FROM loan
+        WHERE book_id = ?
+        AND return_date IS NULL
+        """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, bookId);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            throw new DaoException(
+                    "Erreur lors du comptage des emprunts actifs du livre.", e
+            );
+        }
+    }
+
 
     private Loan mapRow(ResultSet rs) throws SQLException {
 
