@@ -18,26 +18,26 @@ public class StatsServiceImpl implements StatsService {
     }
 
     @Override
-    public List<TopBorrowedBook> topBorrowedBooks(int limit) {
+    public List<TopBorrowedBook> getTopBorrowedBooks(int limit) {
         validateLimit(limit);
 
         return statsDao.topBorrowedBooks(limit);
     }
 
     @Override
-    public List<CategoryLoanCount> loansByCategory() {
+    public List<CategoryLoanCount> getLoansByCategory() {
         return statsDao.loansByCategory();
     }
 
     @Override
-    public List<TopStudent> topStudents(int limit) {
+    public List<TopStudent> getTopStudents(int limit) {
         validateLimit(limit);
 
         return statsDao.topStudents(limit);
     }
 
     @Override
-    public double occupancyRate() {
+    public double getOccupancyRate() {
         return statsDao.occupancyRate();
     }
 

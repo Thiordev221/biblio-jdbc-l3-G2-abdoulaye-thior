@@ -20,5 +20,5 @@ public interface LoanService {
 
     List<Loan> getOverdueLoans();
 
-    List<Loan> getAllActiveLoans() throws SQLException;
+    List<Loan> getAllActiveLoans();
 }

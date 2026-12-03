@@ -8,11 +8,11 @@ import java.util.List;
 
 public interface StatsService {
 
-    List<TopBorrowedBook> topBorrowedBooks(int limit);
+    List<TopBorrowedBook> getTopBorrowedBooks(int limit);
 
-    List<CategoryLoanCount> loansByCategory();
+    List<CategoryLoanCount> getLoansByCategory();
 
-    List<TopStudent> topStudents(int limit);
+    List<TopStudent> getTopStudents(int limit);
 
-    double occupancyRate();
+    double getOccupancyRate();
 }
