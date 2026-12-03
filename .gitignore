@@ -40,3 +40,4 @@ build/
 .env
 /src/main/resources/db.properties
 .idea
+/target
